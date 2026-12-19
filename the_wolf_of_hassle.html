@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Hassle Wolf" />
+  <meta name="theme-color" content="#0B0805" />
+  <link id="pwa-manifest-link" rel="manifest" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" />
+  <title>The Wolf of Hassle</title>
+  <script>
+    (function () {
+      var THEMES = {
+        'gold-rush': {
+          bg: '#0B0805', card: '#1A1209', cardBorder: 'rgba(232,184,79,.18)',
+          accent: '#E8B84F', accentDark: '#B8862B', textOnAccent: '#1A1209',
+          textPrimary: '#F6EBDD', textSecondary: '#A89880',
+          profit: '#3DDC84', loss: '#FF5A5F', inputBg: 'rgba(0,0,0,.45)',
+          glassTint: '255,224,160', glassBg: 'rgba(14,12,10,.55)', isLight: false
+        },
+        'wall-street-green': {
+          bg: '#050B08', card: '#0E1A14', cardBorder: 'rgba(46,204,113,.18)',
+          accent: '#2ECC71', accentDark: '#1E9E54', textOnAccent: '#04140C',
+          textPrimary: '#EAF7EF', textSecondary: '#86A394',
+          profit: '#7CFFB2', loss: '#FF5A5F', inputBg: 'rgba(0,0,0,.45)',
+          glassTint: '170,255,205', glassBg: 'rgba(10,18,14,.55)', isLight: false
+        },
+        'yacht-club': {
+          bg: '#050A12', card: '#0D1826', cardBorder: 'rgba(201,214,232,.18)',
+          accent: '#C9D6E8', accentDark: '#8FA6C4', textOnAccent: '#0A1422',
+          textPrimary: '#EEF3FA', textSecondary: '#8A9BB2',
+          profit: '#4FD1C5', loss: '#FF6B81', inputBg: 'rgba(0,0,0,.45)',
+          glassTint: '200,225,255', glassBg: 'rgba(10,16,24,.55)', isLight: false
+        },
+        'bull-run': {
+          bg: '#0A0506', card: '#1C0C0F', cardBorder: 'rgba(255,59,59,.20)',
+          accent: '#FF3B3B', accentDark: '#B81D2B', textOnAccent: '#FFFFFF',
+          textPrimary: '#F8EBEC', textSecondary: '#A58E91',
+          profit: '#FFD166', loss: '#8E9AAF', inputBg: 'rgba(0,0,0,.45)',
+          glassTint: '255,170,170', glassBg: 'rgba(20,10,12,.55)', isLight: false
+        },
+        'ivory-tower': {
+          bg: '#F6F1E7', card: '#FFFFFF', cardBorder: 'rgba(184,134,43,.25)',
+          accent: '#B8862B', accentDark: '#8A6212', textOnAccent: '#FFFFFF',
+          textPrimary: '#1F1A12', textSecondary: '#7A6F5C',
+          profit: '#1E8E5A', loss: '#D64550', inputBg: 'rgba(239,232,218,.80)',
+          glassTint: '255,255,255', glassBg: 'rgba(255,255,255,.68)', isLight: true
+        }
+      };
+      var saved = null;
+      try { saved = localStorage.getItem('ht_theme'); } catch (e) {}
+      var id = THEMES[saved] ? saved : 'gold-rush';
+      var t = THEMES[id];
+      var r = document.documentElement.style;
+      document.documentElement.setAttribute('data-theme-mode', t.isLight ? 'light' : 'dark');
+      r.setProperty('--bg', t.bg);
+      r.setProperty('--card', t.card);
+      r.setProperty('--card-border', t.cardBorder);
+      r.setProperty('--accent', t.accent);
+      r.setProperty('--accent-dark', t.accentDark);
+      r.setProperty('--accent-text', t.isLight ? t.accentDark : t.accent);
+      r.setProperty('--text-on-accent', t.textOnAccent);
+      r.setProperty('--text-primary', t.textPrimary);
+      r.setProperty('--text-secondary', t.textSecondary);
+      r.setProperty('--profit', t.profit);
+      r.setProperty('--loss', t.loss);
+      r.setProperty('--input-bg', t.inputBg);
+      r.setProperty('--glass-tint', t.glassTint);
+      r.setProperty('--glass-bg', t.glassBg);
+      window.__INIT_THEME__ = id;
+    })();
+  </script>
+  <style>
+    :root {
+      --glass-blur: 18px;
+      --glass-sat: 170%;
+      --glass-radius: 34px;
+      --light-angle: 135deg;
+      --tab-h: 60px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-theme: 250ms ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+      transition: background-color var(--ease-theme), color var(--ease-theme);
+      overflow-x: hidden;
+    }
+
+    /* Ambient dark background with soft radial theme blobs (opacity .15-.25) */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background: var(--bg);
+      transition: background-color var(--ease-theme);
+    }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(95px);
+      opacity: 0.22;
+      background: var(--accent);
+      transition: background-color var(--ease-theme), opacity var(--ease-theme);
+    }
+    .blob-1 { width: 320px; height: 320px; top: -100px; left: -80px; }
+    .blob-2 { width: 280px; height: 280px; bottom: 6%; right: -80px; background: var(--accent-dark); opacity: 0.20; }
+    .blob-3 { width: 210px; height: 210px; top: 44%; left: 30%; opacity: 0.15; }
+    html[data-theme-mode="light"] .blob { opacity: 0.24; }
+
+    /* Deep dark Liquid Glass (Tier B - 02:44 reference) */
+    .glass-card {
+      position: relative;
+      border-radius: var(--glass-radius);
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+      box-shadow:
+        inset 0 2px 1px rgba(255, 255, 255, 0.35),
+        inset 0 14px 22px -12px rgba(255, 255, 255, 0.22),
+        inset 0 -14px 22px -14px rgba(255, 255, 255, 0.16),
+        inset 1px 0 0 rgba(255, 255, 255, 0.12),
+        inset -1px 0 0 rgba(255, 255, 255, 0.10),
+        0 14px 34px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      transition: background-color var(--ease-theme), box-shadow var(--ease-theme);
+    }
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 40%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, transparent 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .glass-card > * {
+      position: relative;
+      z-index: 1;
+    }
+    html[data-theme-mode="light"] .glass-card {
+      box-shadow:
+        inset 0 2px 1px rgba(255, 255, 255, 0.78),
+        inset 0 14px 22px -12px rgba(255, 255, 255, 0.55),
+        inset 0 -12px 20px -14px rgba(80, 60, 20, 0.12),
+        inset 1px 0 0 rgba(255, 255, 255, 0.52),
+        inset -1px 0 0 rgba(255, 255, 255, 0.42),
+        0 12px 30px rgba(80, 60, 20, 0.14);
+    }
+
+    /* Compact glass pill surface */
+    .glass-pill {
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.30),
+        0 10px 26px rgba(0, 0, 0, 0.40);
+    }
+    html[data-theme-mode="light"] .glass-pill {
+      border-color: rgba(184, 134, 43, 0.24);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.75),
+        0 8px 20px rgba(80, 60, 20, 0.12);
+    }
+
+    /* App shell with safe bottom padding accounting for tab-bar + safe-area-inset-bottom */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 500px;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) 16px calc(var(--tab-h) + 56px + var(--safe-bottom));
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .wolf-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: #0B0805;
+      border: 1px solid rgba(232, 184, 79, 0.30);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: 0.3px;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-title .dim { font-weight: 500; font-size: 0.85em; }
+    .brand-title .wolf { color: var(--accent-text); }
+    .brand-title-short { display: none; }
+    @media (max-width: 360px) {
+      .brand-title-full { display: none; }
+      .brand-title-short { display: inline; }
+    }
+    .brand-slogan {
+      font-size: 12.5px;
+      font-style: italic;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 180ms var(--ease-spring);
+    }
+    .icon-btn:active { transform: scale(0.92); }
+
+    /* Theme Panel (ONLY 5 62px circular swatches + active caption) */
+    .theme-panel {
+      padding: 18px 14px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .theme-panel.open { display: block; }
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .swatch {
+      width: 62px;
+      height: 62px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-family: "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+      cursor: pointer;
+      opacity: 0.80;
+      flex-shrink: 0;
+      transition: transform 220ms var(--ease-spring), opacity 200ms ease, border-color 200ms ease;
+    }
+    @media (max-width: 410px) {
+      .swatch { width: 54px; height: 54px; font-size: 24px; }
+    }
+    @media (max-width: 360px) {
+      .swatch { width: 46px; height: 46px; font-size: 20px; }
+    }
+    .swatch.active {
+      opacity: 1;
+      transform: scale(1.08);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.14);
+    }
+    .theme-caption {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-top: 12px;
+    }
+
+    /* Stack & Cards */
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+    .card { padding: 18px 18px 16px; }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    /* Segmented controls */
+    .segmented {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 3px;
+      border-radius: 999px;
+      min-width: 192px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+    html[data-theme-mode="light"] .segmented {
+      background: rgba(239, 232, 218, 0.75);
+      border-color: rgba(184, 134, 43, 0.22);
+      box-shadow: inset 0 2px 5px rgba(80, 60, 20, 0.10);
+    }
+    .seg-pill {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc(50% - 3px);
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+      transition: transform 260ms var(--ease-spring);
+      z-index: 0;
+    }
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 200ms ease;
+    }
+    .seg-btn.active { color: var(--text-on-accent); }
+
+    /* Deeply recessed dark inputs */
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      border-radius: 20px;
+      padding: 0 16px;
+      height: 58px;
+      background: var(--input-bg);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.60);
+    }
+    html[data-theme-mode="light"] .input-wrap {
+      border-color: rgba(80, 60, 20, 0.14);
+      box-shadow: inset 0 2px 6px rgba(80, 60, 20, 0.12);
+    }
+    .amount-input {
+      width: 100%;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-size: 26px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.2px;
+    }
+    .amount-input::placeholder { color: var(--text-secondary); opacity: 0.45; }
+    .currency-suffix {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-left: 8px;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    /* Meta rows under inputs */
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 10px;
+      font-variant-numeric: tabular-nums;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .meta-row strong { color: var(--text-primary); font-weight: 600; }
+
+    /* Custom 60px transparent glass magnifying slider */
+    .slider-wrap { margin-top: 14px; }
+    .slider-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+    .slider-val {
+      color: var(--accent-text);
+      font-weight: 700;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+    .slider-stage {
+      position: relative;
+      height: 60px;
+      display: flex;
+      align-items: center;
+    }
+    .slider-track {
+      position: relative;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.50);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+    html[data-theme-mode="light"] .slider-track {
+      background: rgba(80, 60, 20, 0.14);
+      box-shadow: inset 0 1px 3px rgba(80, 60, 20, 0.15);
+    }
+    .slider-fill {
+      height: 100%;
+      width: 55.55%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-dark), var(--accent));
+    }
+    .slider-lens {
+      position: absolute;
+      top: 50%;
+      left: 55.55%;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(8px) saturate(190%);
+      -webkit-backdrop-filter: blur(8px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.45),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.25),
+        0 10px 24px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      transition: transform 180ms var(--ease-spring);
+      z-index: 2;
+      font-variant-numeric: tabular-nums;
+    }
+    .slider-lens.dragging {
+      transform: translate(-50%, -50%) scale(1.16);
+    }
+    .slider-native {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: grab;
+      z-index: 3;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .slider-native:active { cursor: grabbing; }
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 4px 0;
+    }
+    .tick {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      transition: color 180ms ease;
+    }
+    .tick-bar {
+      width: 2px;
+      height: 7px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.18);
+      transition: background-color 180ms ease, height 180ms ease;
+    }
+    html[data-theme-mode="light"] .tick-bar {
+      background: rgba(80, 60, 20, 0.20);
+    }
+    .tick.active {
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+    .tick.active .tick-bar {
+      background: var(--accent);
+      height: 11px;
+    }
+
+    /* Profit Hero Card with ROI color/glow */
+    .profit-card {
+      text-align: center;
+      padding: 20px 18px 18px;
+    }
+    .profit-glow-bg {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: 240px;
+      height: 120px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      filter: blur(44px);
+      pointer-events: none;
+      z-index: 0;
+      transition: background-color 300ms ease, opacity 300ms ease;
+    }
+    .profit-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .roi-badge {
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(0, 0, 0, 0.25);
+      transition: color 300ms ease, border-color 300ms ease;
+    }
+    .profit-value {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      font-variant-numeric: tabular-nums;
+      margin: 8px 0 12px;
+      transition: color 300ms ease, text-shadow 300ms ease;
+    }
+    @keyframes lossPulse {
+      0% { transform: scale(1); filter: brightness(1); }
+      50% { transform: scale(1.035); filter: brightness(1.22); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+    .loss-pulse {
+      animation: lossPulse 400ms ease 1;
+    }
+    .breakeven-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: transform 180ms var(--ease-spring);
+    }
+    .breakeven-btn:active { transform: scale(0.95); }
+    .breakeven-btn .accent-num {
+      color: var(--accent-text);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Details spoiler */
+    details.calc-details {
+      margin-top: 14px;
+      text-align: left;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    details.calc-details summary {
+      cursor: pointer;
+      user-select: none;
+      font-weight: 600;
+      color: var(--text-primary);
+      list-style: none;
+      text-align: center;
+    }
+    details.calc-details .details-body {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.10);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Add to Home Screen Pill (strictly inside #view-calc below Profit card, NOT fixed) */
+    .install-row {
+      display: flex;
+      justify-content: center;
+      margin-top: 18px;
+      margin-bottom: 6px;
+    }
+    .install-row[hidden] { display: none; }
+    .install-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      color: var(--accent-text);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 180ms var(--ease-spring);
+    }
+    .install-pill:active { transform: scale(0.95); }
+
+    /* Views & Catalog */
+    .view { display: none; }
+    .view.active { display: block; }
+    .catalog-controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .chip.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: var(--text-on-accent);
+      border-color: transparent;
+    }
+    .item-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+      border-radius: 26px;
+    }
+    .mono-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: var(--text-on-accent);
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .item-info { flex: 1; min-width: 0; }
+    .item-name { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-cat { font-size: 12px; color: var(--text-secondary); }
+    .item-prices { text-align: right; font-variant-numeric: tabular-nums; font-size: 13px; }
+    .item-prices .buy { color: var(--text-secondary); font-size: 12px; }
+    .item-prices .sell { color: var(--profit); font-weight: 700; }
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+    .primary-btn {
+      width: 100%;
+      border: 0;
+      border-radius: 16px;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: var(--text-on-accent);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 180ms var(--ease-spring);
+    }
+    .primary-btn:active { transform: scale(0.97); }
+    .btn-row { display: flex; gap: 8px; margin-top: 10px; }
+    .secondary-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    /* Footer signature */
+    .signature {
+      text-align: center;
+      font-size: 12px;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+      opacity: 0.70;
+      margin-top: 18px;
+      user-select: none;
+    }
+
+    /* Compact Floating Tab-bar */
+    .tabbar-wrap {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: calc(12px + var(--safe-bottom));
+      z-index: 20;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .tabbar {
+      pointer-events: auto;
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: auto auto;
+      align-items: center;
+      height: var(--tab-h);
+      padding: 5px;
+      border-radius: 999px;
+      gap: 4px;
+    }
+    .tab-pill {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 5px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      transition: transform 280ms var(--ease-spring), width 280ms var(--ease-spring);
+      z-index: 0;
+    }
+    .tab-btn {
+      position: relative;
+      z-index: 1;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 700;
+      height: 100%;
+      padding: 0 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: color 200ms ease;
+    }
+    .tab-btn.active { color: var(--text-on-accent); }
+    .tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.16);
+      color: inherit;
+    }
+    .tab-btn.active .tab-badge {
+      background: rgba(0, 0, 0, 0.22);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      padding: 20px;
+    }
+    .modal h3 { margin: 0 0 12px; font-size: 17px; }
+    .field-label { display: block; font-size: 12px; color: var(--text-secondary); margin: 10px 0 4px; }
+    .ios-steps {
+      margin: 0 0 16px;
+      padding-left: 20px;
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .ios-steps li { margin-bottom: 6px; }
+
+    /* Completely invisible iOS 17.4+ haptic switch bridge */
+    .haptic-bridge {
+      position: fixed;
+      opacity: 0;
+      pointer-events: none;
+      width: 1px;
+      height: 1px;
+      left: -9999px;
+      top: -9999px;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="wolf-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <defs>
+              <linearGradient id="wolfGold" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#E8B84F" />
+                <stop offset="1" stop-color="#B8862B" />
+              </linearGradient>
+            </defs>
+            <path d="M4 10L7 3L11 7L15 5L14 10L20 13L18 16L13 17L10 21L7 17L4 10Z" fill="url(#wolfGold)" />
+          </svg>
+        </div>
+        <div style="min-width:0">
+          <div class="brand-title">
+            <span class="brand-title-full"><span class="dim">The</span> <span class="wolf">Wolf</span> <span class="dim">of</span> Hassle</span>
+            <span class="brand-title-short">Hassle <span class="wolf">Wolf</span></span>
+          </div>
+          <div class="brand-slogan">Buy low. Sell high. Stay hungry.</div>
+        </div>
+      </div>
+      <button id="themeToggleBtn" type="button" class="icon-btn glass-pill" aria-label="Кольорова тема">···</button>
+    </header>
+
+    <!-- Theme Switcher Panel (ONLY 5 62px circular swatches + active theme caption) -->
+    <section id="themePanel" class="theme-panel glass-card" aria-label="Вибір теми">
+      <div id="swatchRow" class="swatch-row"></div>
+      <div id="themeCaption" class="theme-caption">💰 Gold Rush</div>
+    </section>
+
+    <!-- VIEW: CALCULATOR -->
+    <main id="view-calc" class="view active">
+      <div class="stack">
+        <!-- BUY CARD -->
+        <section class="card glass-card">
+          <div class="card-header">
+            <span class="card-title">Купую за</span>
+            <div class="segmented" data-seg="buy">
+              <div class="seg-pill" id="buyPill"></div>
+              <button type="button" class="seg-btn active" data-mode="hand">З рук +10%</button>
+              <button type="button" class="seg-btn" data-mode="kiosk">Кіоск 0%</button>
+            </div>
+          </div>
+          <div class="input-wrap">
+            <input id="buyInput" class="amount-input" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Купую за" />
+            <span class="currency-suffix">$</span>
+          </div>
+          <div id="buyMeta" class="meta-row">
+            <span>Комісія +10%: <strong id="buyFeeVal">0 $</strong></span>
+            <span>Разом: <strong id="buyTotalVal">0 $</strong></span>
+          </div>
+        </section>
+
+        <!-- SELL CARD -->
+        <section class="card glass-card">
+          <div class="card-header">
+            <span class="card-title">Продаю за</span>
+            <div class="segmented" data-seg="sell">
+              <div class="seg-pill" id="sellPill"></div>
+              <button type="button" class="seg-btn active" data-mode="kiosk">Кіоск</button>
+              <button type="button" class="seg-btn" data-mode="hand">З рук 0%</button>
+            </div>
+          </div>
+          <div class="input-wrap">
+            <input id="sellInput" class="amount-input" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Продаю за" />
+            <span class="currency-suffix">$</span>
+          </div>
+          <div id="sellSliderWrap" class="slider-wrap">
+            <div class="slider-head">
+              <span>Комісія кіоску</span>
+              <span id="sellPctLabel" class="slider-val">6%</span>
+            </div>
+            <div class="slider-stage">
+              <div class="slider-track">
+                <div id="sliderFill" class="slider-fill"></div>
+              </div>
+              <div id="sliderLens" class="slider-lens">6%</div>
+              <input id="sellPctSlider" class="slider-native" type="range" min="1" max="10" step="1" value="6" aria-label="Комісія кіоску" />
+            </div>
+            <div id="sliderTicks" class="slider-ticks"></div>
+          </div>
+          <div id="sellMeta" class="meta-row">
+            <span id="sellFeeLabel">Комісія 6%: <strong id="sellFeeVal">0 $</strong></span>
+            <span>На руки: <strong id="sellNetVal">0 $</strong></span>
+          </div>
+        </section>
+
+        <!-- PROFIT CARD -->
+        <section class="card glass-card profit-card">
+          <div id="profitGlowBg" class="profit-glow-bg"></div>
+          <div class="profit-top">
+            <span class="card-title">Чистий прибуток</span>
+            <span id="roiBadge" class="roi-badge">ROI +0.0%</span>
+          </div>
+          <div id="profitValue" class="profit-value">+ ▲ 0 $</div>
+          <button id="breakevenBtn" type="button" class="breakeven-btn glass-pill">
+            <span>Ціна, щоб не в мінус:</span>
+            <span id="breakevenVal" class="accent-num">0 $</span>
+          </button>
+
+          <details class="calc-details">
+            <summary>Деталі</summary>
+            <div class="details-body">
+              <div class="meta-row"><span>Витрачено (з комісією)</span><strong id="detBuyTotal">0 $</strong></div>
+              <div class="meta-row"><span>Отримано (чистими)</span><strong id="detSellNet">0 $</strong></div>
+              <div class="meta-row"><span>Всього комісій</span><strong id="detFees">0 $</strong></div>
+            </div>
+          </details>
+        </section>
+
+        <!-- Add to Home Screen Pill (moved strictly BELOW Profit card inside #view-calc, NOT fixed) -->
+        <div id="installRow" class="install-row" hidden>
+          <button id="installBtn" type="button" class="install-pill glass-pill" aria-label="На головний екран">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12" />
+              <path d="m7 8 5-5 5 5" />
+              <path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" />
+            </svg>
+            <span>На головний екран</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- VIEW: CATALOG -->
+    <section id="view-catalog" class="view">
+      <div class="stack">
+        <div class="card glass-card">
+          <div class="input-wrap" style="height:48px; margin-bottom:12px;">
+            <input id="searchInput" class="amount-input" style="font-size:15px; font-weight:500;" type="text" placeholder="Пошук предмета..." />
+          </div>
+          <div class="catalog-controls">
+            <button type="button" class="chip glass-pill active" data-cat="all">Усі</button>
+            <button type="button" class="chip glass-pill" data-cat="Кейси">Кейси</button>
+            <button type="button" class="chip glass-pill" data-cat="Інші акси">Інші акси</button>
+          </div>
+          <button id="addItemBtn" type="button" class="primary-btn">+ Додати предмет</button>
+          <div class="btn-row">
+            <button id="exportBtn" type="button" class="secondary-btn glass-pill">Експорт JSON</button>
+            <button id="importBtn" type="button" class="secondary-btn glass-pill">Імпорт JSON</button>
+            <input id="importFile" type="file" accept="application/json" style="display:none;" />
+          </div>
+        </div>
+        <div id="catalogList" class="stack"></div>
+      </div>
+    </section>
+
+    <footer class="signature">by Dmytro</footer>
+  </div>
+
+  <!-- Compact Floating Tab-bar -->
+  <nav class="tabbar-wrap" aria-label="Навігація">
+    <div class="tabbar glass-pill">
+      <div id="tabPill" class="tab-pill"></div>
+      <button type="button" class="tab-btn active" data-tab="calc">Калькулятор</button>
+      <button type="button" class="tab-btn" data-tab="catalog">Ціни <span id="catalogBadge" class="tab-badge">0</span></button>
+    </div>
+  </nav>
+
+  <!-- Add Item Modal -->
+  <div id="itemModal" class="modal-backdrop">
+    <div class="modal glass-card">
+      <h3>Новий предмет</h3>
+      <label class="field-label">Назва</label>
+      <div class="input-wrap" style="height:46px;">
+        <input id="mName" class="amount-input" style="font-size:15px;" type="text" placeholder="Наприклад, Віп Набір" />
+      </div>
+      <label class="field-label">Категорія</label>
+      <select id="mCat" class="input-wrap" style="width:100%; height:46px; color:var(--text-primary); font-size:14px; outline:none;">
+        <option value="Кейси" style="color:#000">Кейси</option>
+        <option value="Інші акси" style="color:#000">Інші акси</option>
+      </select>
+      <label class="field-label">Ціна купівлі</label>
+      <div class="input-wrap" style="height:46px;">
+        <input id="mBuy" class="amount-input" style="font-size:18px;" type="text" inputmode="decimal" placeholder="0" />
+        <span class="currency-suffix">$</span>
+      </div>
+      <label class="field-label">Ціна продажу</label>
+      <div class="input-wrap" style="height:46px;">
+        <input id="mSell" class="amount-input" style="font-size:18px;" type="text" inputmode="decimal" placeholder="0" />
+        <span class="currency-suffix">$</span>
+      </div>
+      <div class="btn-row" style="margin-top:14px;">
+        <button id="mCancel" type="button" class="secondary-btn glass-pill">Скасувати</button>
+        <button id="mSave" type="button" class="primary-btn" style="flex:1;">Зберегти</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- iOS Safari Add to Home Screen Modal -->
+  <div id="iosInstallModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="iosModalTitle">
+    <div class="modal glass-card">
+      <h3 id="iosModalTitle">Додати на головний екран</h3>
+      <ol class="ios-steps">
+        <li>Натисни "Поділитися" (іконка квадрат зі стрілкою)</li>
+        <li>Обери "На початковий екран"</li>
+        <li>Натисни "Додати"</li>
+      </ol>
+      <button id="iosModalClose" type="button" class="primary-btn">Зрозуміло</button>
+    </div>
+  </div>
+
+  <!-- Completely invisible iOS 17.4+ haptic switch bridge -->
+  <label id="hapticLabel" class="haptic-bridge" aria-hidden="true">
+    <input id="hapticSwitch" type="checkbox" switch tabindex="-1" aria-hidden="true" />
+  </label>
+
+  <script>
+    (function () {
+      var THEMES_LIST = [
+        {
+          id: 'gold-rush', emoji: '💰', name: 'Gold Rush',
+          bg: '#0B0805', card: '#1A1209', cardBorder: 'rgba(232,184,79,.18)',
+          accent: '#E8B84F', accentDark: '#B8862B', textOnAccent: '#1A1209',
+          textPrimary: '#F6EBDD', textSecondary: '#A89880',
+          profit: '#3DDC84', loss: '#FF5A5F', inputBg: 'rgba(0,0,0,.45)',
+          glassTint: '255,224,160', glassBg: 'rgba(14,12,10,.55)', isLight: false
+        },
+        {
+          id: 'wall-street-green', emoji: '💵', name: 'Wall Street Green',
+          bg: '#050B08', card: '#0E1A14', cardBorder: 'rgba(46,204,113,.18)',
+          accent: '#2ECC71', accentDark: '#1E9E54', textOnAccent: '#04140C',
+          textPrimary: '#EAF7EF', textSecondary: '#86A394',
+          profit: '#7CFFB2', loss: '#FF5A5F', inputBg: 'rgba(0,0,0,.45)',
+          glassTint: '170,255,205', glassBg: 'rgba(10,18,14,.55)', isLight: false
+        },
+        {
+          id: 'yacht-club', emoji: '🛥️', name: 'Yacht Club',
+          bg: '#050A12', card: '#0D1826', cardBorder: 'rgba(201,214,232,.18)',
+          accent: '#C9D6E8', accentDark: '#8FA6C4', textOnAccent: '#0A1422',
+          textPrimary: '#EEF3FA', textSecondary: '#8A9BB2',
+          profit: '#4FD1C5', loss: '#FF6B81', inputBg: 'rgba(0,0,0,.45)',
+          glassTint: '200,225,255', glassBg: 'rgba(10,16,24,.55)', isLight: false
+        },
+        {
+          id: 'bull-run', emoji: '🐂', name: 'Bull Run',
+          bg: '#0A0506', card: '#1C0C0F', cardBorder: 'rgba(255,59,59,.20)',
+          accent: '#FF3B3B', accentDark: '#B81D2B', textOnAccent: '#FFFFFF',
+          textPrimary: '#F8EBEC', textSecondary: '#A58E91',
+          profit: '#FFD166', loss: '#8E9AAF', inputBg: 'rgba(0,0,0,.45)',
+          glassTint: '255,170,170', glassBg: 'rgba(20,10,12,.55)', isLight: false
+        },
+        {
+          id: 'ivory-tower', emoji: '🏛️', name: 'Ivory Tower',
+          bg: '#F6F1E7', card: '#FFFFFF', cardBorder: 'rgba(184,134,43,.25)',
+          accent: '#B8862B', accentDark: '#8A6212', textOnAccent: '#FFFFFF',
+          textPrimary: '#1F1A12', textSecondary: '#7A6F5C',
+          profit: '#1E8E5A', loss: '#D64550', inputBg: 'rgba(239,232,218,.80)',
+          glassTint: '255,255,255', glassBg: 'rgba(255,255,255,.68)', isLight: true
+        }
+      ];
+
+      var NBSP = '\u00A0';
+      var ROI_MAX = 15;
+      var activeThemeId = window.__INIT_THEME__ || 'gold-rush';
+      var buyMode = 'hand';
+      var sellMode = 'kiosk';
+      var sellPct = 6;
+      var activeCat = 'all';
+      var items = [];
+      try { items = JSON.parse(localStorage.getItem('ht_items') || '[]'); } catch (e) { items = []; }
+
+      /* Unified rate-limited haptic(type) helper */
+      var HAPTIC_PATTERNS = { light: 10, medium: 20, heavy: 35, double: [15, 40, 15] };
+      var lastHapticAt = 0;
+      var lastRoiZone = null;
+
+      function haptic(type) {
+        try {
+          var now = (window.performance && performance.now) ? performance.now() : Date.now();
+          if (now - lastHapticAt < 40) return;
+          lastHapticAt = now;
+          var pattern = HAPTIC_PATTERNS[type] || HAPTIC_PATTERNS.light;
+          if (navigator && typeof navigator.vibrate === 'function') {
+            navigator.vibrate(pattern);
+            return;
+          }
+          var lbl = document.getElementById('hapticLabel');
+          if (lbl) lbl.click();
+        } catch (e) {}
+      }
+
+      /* Formatting helpers */
+      function fmt(n) {
+        var num = Number.isFinite(n) ? Math.round(n) : 0;
+        var absStr = Math.abs(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
+        return num < 0 ? '−' + absStr : absStr;
+      }
+
+      function fmtInputRaw(raw) {
+        var cleaned = String(raw || '').replace(/[\s\u00A0]/g, '').replace(/,/g, '.').replace(/[^\d.]/g, '');
+        var dotIdx = cleaned.indexOf('.');
+        if (dotIdx !== -1) {
+          cleaned = cleaned.slice(0, dotIdx + 1) + cleaned.slice(dotIdx + 1).replace(/\./g, '');
+        }
+        if (!cleaned) return '';
+        var parts = cleaned.split('.');
+        var intFmt = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
+        return parts.length > 1 ? intFmt + '.' + parts[1] : intFmt;
+      }
+
+      function parseNum(str) {
+        var clean = String(str || '').replace(/[\s\u00A0]/g, '').replace(/,/g, '.').replace(/[^\d.]/g, '');
+        var val = parseFloat(clean);
+        return Number.isFinite(val) ? val : 0;
+      }
+
+      function bindFormattedInput(el, onChange) {
+        el.addEventListener('input', function () {
+          var oldVal = el.value;
+          var selStart = el.selectionStart || 0;
+          var digitsLeft = oldVal.slice(0, selStart).replace(/[^\d.,]/g, '').length;
+          var formatted = fmtInputRaw(oldVal);
+          el.value = formatted;
+
+          var count = 0;
+          var newPos = formatted.length;
+          for (var i = 0; i < formatted.length; i++) {
+            if (/[\d.,]/.test(formatted[i])) count++;
+            if (count >= digitsLeft) { newPos = i + 1; break; }
+          }
+          if (digitsLeft === 0) newPos = 0;
+          try { el.setSelectionRange(newPos, newPos); } catch (e) {}
+          if (onChange) onChange();
+        });
+
+        el.addEventListener('paste', function (e) {
+          var text = (e.clipboardData || window.clipboardData).getData('text');
+          if (!text) return;
+          e.preventDefault();
+          el.value = fmtInputRaw(text.replace(/,/g, ''));
+          if (onChange) onChange();
+        });
+      }
+
+      /* Theme switcher */
+      function getTheme(id) {
+        for (var i = 0; i < THEMES_LIST.length; i++) {
+          if (THEMES_LIST[i].id === id) return THEMES_LIST[i];
+        }
+        return THEMES_LIST[0];
+      }
+
+      function applyTheme(id) {
+        var t = getTheme(id);
+        activeThemeId = t.id;
+        try { localStorage.setItem('ht_theme', t.id); } catch (e) {}
+        document.documentElement.setAttribute('data-theme-mode', t.isLight ? 'light' : 'dark');
+        var r = document.documentElement.style;
+        r.setProperty('--bg', t.bg);
+        r.setProperty('--card', t.card);
+        r.setProperty('--card-border', t.cardBorder);
+        r.setProperty('--accent', t.accent);
+        r.setProperty('--accent-dark', t.accentDark);
+        r.setProperty('--accent-text', t.isLight ? t.accentDark : t.accent);
+        r.setProperty('--text-on-accent', t.textOnAccent);
+        r.setProperty('--text-primary', t.textPrimary);
+        r.setProperty('--text-secondary', t.textSecondary);
+        r.setProperty('--profit', t.profit);
+        r.setProperty('--loss', t.loss);
+        r.setProperty('--input-bg', t.inputBg);
+        r.setProperty('--glass-tint', t.glassTint);
+        r.setProperty('--glass-bg', t.glassBg);
+
+        document.getElementById('themeCaption').textContent = t.emoji + ' ' + t.name;
+        var swatches = document.querySelectorAll('.swatch');
+        for (var i = 0; i < swatches.length; i++) {
+          swatches[i].classList.toggle('active', swatches[i].dataset.id === t.id);
+        }
+        haptic('medium');
+        recalc();
+      }
+
+      var swatchRow = document.getElementById('swatchRow');
+      THEMES_LIST.forEach(function (t) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'swatch' + (t.id === activeThemeId ? ' active' : '');
+        b.dataset.id = t.id;
+        b.style.background = 'linear-gradient(135deg, ' + t.accent + ', ' + t.accentDark + ')';
+        b.textContent = t.emoji;
+        b.title = t.name;
+        b.addEventListener('click', function () { applyTheme(t.id); });
+        swatchRow.appendChild(b);
+      });
+      var initT = getTheme(activeThemeId);
+      document.getElementById('themeCaption').textContent = initT.emoji + ' ' + initT.name;
+
+      document.getElementById('themeToggleBtn').addEventListener('click', function () {
+        document.getElementById('themePanel').classList.toggle('open');
+      });
+
+      /* Passive deviceorientation listener (NO permission button or requestPermission call) */
+      try {
+        window.addEventListener('deviceorientation', function (e) {
+          if (typeof e.gamma === 'number') {
+            var g = Math.max(-30, Math.min(30, e.gamma));
+            var angle = 135 + g * 0.8;
+            document.documentElement.style.setProperty('--light-angle', angle.toFixed(1) + 'deg');
+          }
+        }, { passive: true });
+      } catch (e) {}
+
+      /* Build slider ticks 1..10 */
+      var ticksEl = document.getElementById('sliderTicks');
+      for (var tv = 1; tv <= 10; tv++) {
+        var tick = document.createElement('div');
+        tick.className = 'tick' + (tv === sellPct ? ' active' : '');
+        tick.dataset.val = String(tv);
+        tick.innerHTML = '<span class="tick-bar"></span><span>' + tv + '</span>';
+        ticksEl.appendChild(tick);
+      }
+
+      /* Calculator & animated counter */
+      var buyInput = document.getElementById('buyInput');
+      var sellInput = document.getElementById('sellInput');
+      var sellPctSlider = document.getElementById('sellPctSlider');
+      var sliderFill = document.getElementById('sliderFill');
+      var sliderLens = document.getElementById('sliderLens');
+      var buyPill = document.getElementById('buyPill');
+      var sellPill = document.getElementById('sellPill');
+      var displayedProfit = 0;
+      var profitAnimId = null;
+
+      function syncSliderUI() {
+        var pctRatio = ((sellPct - 1) / 9) * 100;
+        sliderFill.style.width = pctRatio + '%';
+        sliderLens.style.left = pctRatio + '%';
+        sliderLens.textContent = sellPct + '%';
+        document.getElementById('sellPctLabel').textContent = sellPct + '%';
+        var allTicks = ticksEl.querySelectorAll('.tick');
+        for (var i = 0; i < allTicks.length; i++) {
+          allTicks[i].classList.toggle('active', parseInt(allTicks[i].dataset.val, 10) === sellPct);
+        }
+      }
+
+      function animateProfit(target, prefix, suffix) {
+        if (profitAnimId) cancelAnimationFrame(profitAnimId);
+        var startVal = displayedProfit;
+        var startTime = performance.now();
+        var duration = 400;
+        var pEl = document.getElementById('profitValue');
+
+        function step(now) {
+          var progress = Math.min(1, (now - startTime) / duration);
+          var eased = 1 - Math.pow(1 - progress, 3);
+          var cur = Math.round(startVal + (target - startVal) * eased);
+          displayedProfit = cur;
+          pEl.textContent = prefix + fmt(Math.abs(cur)) + suffix;
+          if (progress < 1) {
+            profitAnimId = requestAnimationFrame(step);
+          } else {
+            displayedProfit = target;
+          }
+        }
+        profitAnimId = requestAnimationFrame(step);
+      }
+
+      function recalc() {
+        var buyRaw = parseNum(buyInput.value);
+        var sellRaw = parseNum(sellInput.value);
+
+        var buyFee = buyMode === 'hand' ? buyRaw * 0.10 : 0;
+        var buyTotal = buyRaw + buyFee;
+
+        var sellRate = sellMode === 'kiosk' ? sellPct / 100 : 0;
+        var sellFee = sellRaw * sellRate;
+        var sellNet = sellRaw - sellFee;
+
+        var profit = sellNet - buyTotal;
+        var roundedProfit = Math.round(profit);
+        var roi = buyTotal > 0 ? (profit / buyTotal) * 100 : 0;
+        var breakEven = buyTotal > 0 ? Math.ceil(buyTotal / (1 - sellRate)) : 0;
+
+        document.getElementById('buyMeta').style.display = buyMode === 'hand' ? 'flex' : 'none';
+        document.getElementById('buyFeeVal').textContent = fmt(buyFee) + ' $';
+        document.getElementById('buyTotalVal').textContent = fmt(buyTotal) + ' $';
+
+        document.getElementById('sellSliderWrap').style.display = sellMode === 'kiosk' ? 'block' : 'none';
+        document.getElementById('sellMeta').style.display = sellMode === 'kiosk' ? 'flex' : 'none';
+        document.getElementById('sellFeeLabel').innerHTML = 'Комісія ' + sellPct + '%: <strong id="sellFeeVal">' + fmt(sellFee) + ' $</strong>';
+        document.getElementById('sellNetVal').textContent = fmt(sellNet) + ' $';
+
+        /* Smooth ROI color scale (ROI_MAX = 15) */
+        var theme = getTheme(activeThemeId);
+        var isLoss = roundedProfit < 0;
+        var lightness = theme.isLight ? 40 : 58;
+        var t = Math.max(0, Math.min(1, roi / ROI_MAX));
+        var hue = t * 120;
+        var roiColor = isLoss ? theme.loss : 'hsl(' + hue.toFixed(1) + ', 90%, ' + lightness + '%)';
+        var glowAlpha = isLoss ? 0.35 : (0.30 + 0.30 * t);
+        var glowRadius = isLoss ? 18 : (12 + 20 * t);
+        var cardGlowOpacity = isLoss ? 0.14 : (0.08 + 0.14 * t);
+
+        var pEl = document.getElementById('profitValue');
+        pEl.style.color = roiColor;
+        pEl.style.textShadow = '0 0 ' + glowRadius.toFixed(1) + 'px ' + (isLoss ? 'rgba(255,90,95,' + glowAlpha + ')' : 'hsla(' + hue.toFixed(1) + ', 90%, ' + lightness + '%, ' + glowAlpha.toFixed(2) + ')');
+
+        var glowBg = document.getElementById('profitGlowBg');
+        glowBg.style.background = roiColor;
+        glowBg.style.opacity = String(cardGlowOpacity);
+
+        var roiBadge = document.getElementById('roiBadge');
+        roiBadge.textContent = 'ROI ' + (roi >= 0 ? '+' : '−') + Math.abs(roi).toFixed(1) + '%';
+        roiBadge.style.color = roiColor;
+        roiBadge.style.borderColor = roiColor;
+
+        var roiZone = (isLoss || roi <= 0) ? 'loss' : (roi >= 12 ? 'high' : 'mid');
+        if (lastRoiZone !== null && lastRoiZone !== roiZone) {
+          haptic('double');
+          if (roiZone === 'loss') {
+            pEl.classList.remove('loss-pulse');
+            void pEl.offsetWidth;
+            pEl.classList.add('loss-pulse');
+          }
+        }
+        lastRoiZone = roiZone;
+
+        var prefix = isLoss ? '− ▼ ' : '+ ▲ ';
+        animateProfit(roundedProfit, prefix, ' $');
+
+        document.getElementById('breakevenVal').textContent = fmt(breakEven) + ' $';
+        document.getElementById('breakevenBtn').dataset.val = String(breakEven);
+
+        document.getElementById('detBuyTotal').textContent = fmt(buyTotal) + ' $';
+        document.getElementById('detSellNet').textContent = fmt(sellNet) + ' $';
+        document.getElementById('detFees').textContent = fmt(buyFee + sellFee) + ' $';
+      }
+
+      bindFormattedInput(buyInput, recalc);
+      bindFormattedInput(sellInput, recalc);
+      bindFormattedInput(document.getElementById('mBuy'));
+      bindFormattedInput(document.getElementById('mSell'));
+
+      sellPctSlider.addEventListener('input', function () {
+        var nextVal = parseInt(sellPctSlider.value, 10) || 6;
+        if (nextVal !== sellPct) {
+          sellPct = nextVal;
+          haptic(sellPct === 1 || sellPct === 10 ? 'heavy' : 'light');
+        }
+        syncSliderUI();
+        recalc();
+      });
+      sellPctSlider.addEventListener('pointerdown', function () { sliderLens.classList.add('dragging'); });
+      window.addEventListener('pointerup', function () { sliderLens.classList.remove('dragging'); });
+
+      document.querySelectorAll('[data-seg="buy"] .seg-btn').forEach(function (btn, idx) {
+        btn.addEventListener('click', function () {
+          buyMode = btn.dataset.mode;
+          buyPill.style.transform = 'translateX(' + (idx * 100) + '%)';
+          document.querySelectorAll('[data-seg="buy"] .seg-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+          haptic('medium');
+          recalc();
+        });
+      });
+
+      document.querySelectorAll('[data-seg="sell"] .seg-btn').forEach(function (btn, idx) {
+        btn.addEventListener('click', function () {
+          sellMode = btn.dataset.mode;
+          sellPill.style.transform = 'translateX(' + (idx * 100) + '%)';
+          document.querySelectorAll('[data-seg="sell"] .seg-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+          haptic('medium');
+          recalc();
+        });
+      });
+
+      document.getElementById('breakevenBtn').addEventListener('click', function () {
+        var be = parseInt(this.dataset.val || '0', 10);
+        if (be > 0) {
+          sellInput.value = fmt(be);
+          haptic('light');
+          recalc();
+        }
+      });
+
+      /* Tab-bar with dynamic sliding pill width */
+      var tabPill = document.getElementById('tabPill');
+      var tabBtns = document.querySelectorAll('.tab-btn');
+      function updateTabPill(activeBtn) {
+        tabPill.style.width = activeBtn.offsetWidth + 'px';
+        tabPill.style.transform = 'translateX(' + (activeBtn.offsetLeft - 5) + 'px)';
+      }
+      tabBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = btn.dataset.tab;
+          tabBtns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+          updateTabPill(btn);
+          document.getElementById('view-calc').classList.toggle('active', target === 'calc');
+          document.getElementById('view-catalog').classList.toggle('active', target === 'catalog');
+          haptic('light');
+        });
+      });
+      window.addEventListener('resize', function () {
+        var act = document.querySelector('.tab-btn.active');
+        if (act) updateTabPill(act);
+      });
+
+      /* Catalog */
+      function makeMonogram(name, used) {
+        var words = String(name || '?').trim().split(/\s+/).filter(Boolean);
+        var base = words.length >= 2 ? (words[0][0] + words[1][0]).toUpperCase() : words[0].slice(0, 2).toUpperCase();
+        var candidate = base;
+        var counter = 2;
+        while (used[candidate]) {
+          candidate = base + counter;
+          counter++;
+        }
+        used[candidate] = true;
+        return candidate;
+      }
+
+      function renderCatalog() {
+        document.getElementById('catalogBadge').textContent = String(items.length);
+        var list = document.getElementById('catalogList');
+        var q = document.getElementById('searchInput').value.trim().toLowerCase();
+        var filtered = items.filter(function (it) {
+          var okCat = activeCat === 'all' || it.cat === activeCat;
+          var okQ = !q || it.name.toLowerCase().indexOf(q) !== -1;
+          return okCat && okQ;
+        });
+        if (!filtered.length) {
+          list.innerHTML = '<div class="card glass-card empty-state">Каталог порожній. Натисни «+ Додати предмет».</div>';
+          return;
+        }
+        var used = {};
+        list.innerHTML = filtered.map(function (it) {
+          var mono = makeMonogram(it.name, used);
+          return '<div class="item-row glass-card" data-id="' + it.id + '">' +
+            '<div class="mono-avatar">' + mono + '</div>' +
+            '<div class="item-info">' +
+              '<div class="item-name">' + it.name + '</div>' +
+              '<div class="item-cat">' + it.cat + '</div>' +
+            '</div>' +
+            '<div class="item-prices">' +
+              '<div class="buy">Купівля: ' + fmt(it.buy) + ' $</div>' +
+              '<div class="sell">Продаж: ' + fmt(it.sell) + ' $</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        list.querySelectorAll('.item-row').forEach(function (row) {
+          row.addEventListener('click', function () {
+            var it = items.find(function (x) { return String(x.id) === row.dataset.id; });
+            if (!it) return;
+            buyInput.value = fmt(it.buy);
+            sellInput.value = fmt(it.sell);
+            document.querySelector('[data-tab="calc"]').click();
+            recalc();
+          });
+        });
+        var act = document.querySelector('.tab-btn.active');
+        if (act) updateTabPill(act);
+      }
+
+      document.getElementById('searchInput').addEventListener('input', renderCatalog);
+      document.querySelectorAll('.chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          activeCat = chip.dataset.cat;
+          document.querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('active', c === chip); });
+          renderCatalog();
+        });
+      });
+
+      var itemModal = document.getElementById('itemModal');
+      document.getElementById('addItemBtn').addEventListener('click', function () { itemModal.classList.add('open'); });
+      document.getElementById('mCancel').addEventListener('click', function () { itemModal.classList.remove('open'); });
+      itemModal.addEventListener('click', function (e) { if (e.target === itemModal) itemModal.classList.remove('open'); });
+      document.getElementById('mSave').addEventListener('click', function () {
+        var name = document.getElementById('mName').value.trim();
+        var cat = document.getElementById('mCat').value;
+        var buy = parseNum(document.getElementById('mBuy').value);
+        var sell = parseNum(document.getElementById('mSell').value);
+        if (!name) return;
+        items.unshift({ id: Date.now(), name: name, cat: cat, buy: buy, sell: sell });
+        try { localStorage.setItem('ht_items', JSON.stringify(items)); } catch (e) {}
+        document.getElementById('mName').value = '';
+        document.getElementById('mBuy').value = '';
+        document.getElementById('mSell').value = '';
+        itemModal.classList.remove('open');
+        renderCatalog();
+      });
+
+      document.getElementById('exportBtn').addEventListener('click', function () {
+        var blob = new Blob([JSON.stringify({ app: 'The Wolf of Hassle', items: items }, null, 2)], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'hassle-wolf-prices.json';
+        a.click();
+      });
+
+      var importFile = document.getElementById('importFile');
+      document.getElementById('importBtn').addEventListener('click', function () { importFile.click(); });
+      importFile.addEventListener('change', function (e) {
+        var f = e.target.files[0];
+        if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            var data = JSON.parse(reader.result);
+            if (Array.isArray(data.items)) {
+              items = data.items;
+              try { localStorage.setItem('ht_items', JSON.stringify(items)); } catch (err) {}
+              renderCatalog();
+            }
+          } catch (err) {}
+        };
+        reader.readAsText(f);
+      });
+
+      /* PWA icons, data-URI manifest & Add to Home Screen flow */
+      function createWolfIconDataUrl(size, maskable) {
+        var c = document.createElement('canvas');
+        c.width = c.height = size;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#0B0805';
+        ctx.fillRect(0, 0, size, size);
+        var pad = maskable ? size * 0.10 : size * 0.14;
+        var inner = size - pad * 2;
+        var grad = ctx.createLinearGradient(pad, pad, pad + inner, pad + inner);
+        grad.addColorStop(0, '#E8B84F');
+        grad.addColorStop(1, '#B8862B');
+        ctx.save();
+        ctx.translate(pad, pad);
+        ctx.scale(inner / 24, inner / 24);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(4, 10);
+        ctx.lineTo(7, 3);
+        ctx.lineTo(11, 7);
+        ctx.lineTo(15, 5);
+        ctx.lineTo(14, 10);
+        ctx.lineTo(20, 13);
+        ctx.lineTo(18, 16);
+        ctx.lineTo(13, 17);
+        ctx.lineTo(10, 21);
+        ctx.lineTo(7, 17);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+        return c.toDataURL('image/png');
+      }
+
+      try {
+        var icon180 = createWolfIconDataUrl(180, false);
+        var icon192 = createWolfIconDataUrl(192, false);
+        var icon512 = createWolfIconDataUrl(512, false);
+        var icon512Mask = createWolfIconDataUrl(512, true);
+        var appleIcon = document.getElementById('apple-touch-icon');
+        if (appleIcon) appleIcon.href = icon180;
+        var manifestObj = {
+          name: 'The Wolf of Hassle',
+          short_name: 'Hassle Wolf',
+          display: 'standalone',
+          start_url: '/',
+          background_color: '#0B0805',
+          theme_color: '#0B0805',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any' },
+            { src: icon512Mask, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+          ]
+        };
+        var manifestLink = document.getElementById('pwa-manifest-link');
+        if (manifestLink) {
+          manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+        }
+      } catch (e) {}
+
+      var deferredPrompt = null;
+      var installRow = document.getElementById('installRow');
+      var installBtn = document.getElementById('installBtn');
+      var iosInstallModal = document.getElementById('iosInstallModal');
+      var iosModalClose = document.getElementById('iosModalClose');
+
+      function isStandalone() {
+        return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+      }
+      function isIosSafari() {
+        var ua = navigator.userAgent || '';
+        var iOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        var isWebKit = /WebKit/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+        return iOS && isWebKit;
+      }
+      function syncInstallBtn() {
+        if (!installRow) return;
+        if (isStandalone()) {
+          installRow.hidden = true;
+          return;
+        }
+        installRow.hidden = !(deferredPrompt || isIosSafari());
+      }
+
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        syncInstallBtn();
+      });
+      window.addEventListener('appinstalled', function () {
+        deferredPrompt = null;
+        syncInstallBtn();
+      });
+      installBtn.addEventListener('click', function () {
+        haptic('light');
+        if (deferredPrompt) {
+          try {
+            deferredPrompt.prompt();
+          } catch (e) {}
+          deferredPrompt = null;
+          syncInstallBtn();
+          return;
+        }
+        if (isIosSafari()) {
+          iosInstallModal.classList.add('open');
+        }
+      });
+      iosModalClose.addEventListener('click', function () { iosInstallModal.classList.remove('open'); });
+      iosInstallModal.addEventListener('click', function (e) {
+        if (e.target === iosInstallModal) iosInstallModal.classList.remove('open');
+      });
+
+      syncSliderUI();
+      syncInstallBtn();
+      recalc();
+      renderCatalog();
+      setTimeout(function () {
+        var act = document.querySelector('.tab-btn.active');
+        if (act) updateTabPill(act);
+      }, 0);
+    })();
+  </script>
+</body>
+</html>
